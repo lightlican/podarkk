@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Наш новогодний путь</title>
+  <style>
+    :root {
+      --warm: #ffc371;
+      --pink: #ff5f6d;
+      --ink: #eef3ff;
+      --night: #0b1a3a;
+      color-scheme: dark
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 50% 0, #1b3470, var(--night) 55%, #060d22);
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      overflow-x: hidden
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: auto;
+      padding: 0 12px 28px;
+      text-align: center
+    }
+
+    #garland {
+      display: flex;
+      justify-content: space-between;
+      border-top: 2px solid #35508f;
+      margin-bottom: 14px
+    }
+
+    #garland i {
+      width: 9px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--warm);
+      box-shadow: 0 0 12px 3px currentColor;
+      color: var(--warm);
+      animation: tw 2.4s infinite alternate
+    }
+
+    #garland i:nth-child(3n) {
+      background: var(--pink);
+      color: var(--pink);
+      animation-delay: .8s
+    }
+
+    #garland i:nth-child(3n+1) {
+      background: #7fe0c0;
+      color: #7fe0c0;
+      animation-delay: 1.5s
+    }
+
+    @keyframes tw {
+      to {
+        opacity: .35
+      }
+    }
+
+    h1 {
+      font: 700 clamp(24px, 5vw, 38px) Georgia, serif;
+      margin-bottom: 6px
+    }
+
+    #progress {
+      color: var(--warm);
+      margin-bottom: 14px
+    }
+
+    .panel {
+      background: rgba(5, 12, 34, .6);
+      border-radius: 22px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, .45);
+      padding: 6px
+    }
+
+    #map {
+      display: block;
+      width: 100%;
+      height: auto
+    }
+
+    .node circle {
+      fill: #132756;
+      stroke: #5670b5;
+      stroke-width: 3
+    }
+
+    .node text {
+      fill: var(--ink);
+      font-weight: 800;
+      font-size: 18px;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none
+    }
+
+    .node.done circle {
+      stroke: #2ecc71;
+      fill: #17734a
+    }
+
+    .node.done image {
+      opacity: .7
+    }
+
+    .node.done text {
+      paint-order: stroke;
+      stroke: #062015;
+      stroke-width: 4px
+    }
+
+    .node.current {
+      cursor: pointer;
+      outline: none
+    }
+
+    .node.current circle {
+      stroke: var(--warm);
+      stroke-width: 6;
+      filter: drop-shadow(0 0 9px var(--warm))
+    }
+
+    .node:focus-visible circle {
+      stroke: #fff
+    }
+
+    #pair {
+      pointer-events: none;
+      transition: transform .6s cubic-bezier(.34, 1.3, .64, 1)
+    }
+
+    #bob {
+      animation: bob 2.2s ease-in-out infinite
+    }
+
+    @keyframes bob {
+      50% {
+        transform: translateY(-4px)
+      }
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 0
+    }
+
+    .main {
+      margin-top: 18px;
+      padding: 14px 30px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--pink), var(--warm));
+      color: #2b0d17;
+      font-weight: 800;
+      font-size: 17px
+    }
+
+    .main:disabled {
+      opacity: .55;
+      cursor: default
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      padding: 16px;
+      overflow: auto
+    }
+
+    .overlay.open {
+      display: flex
+    }
+
+    #modal {
+      z-index: 10;
+      background: rgba(0, 0, 0, .72)
+    }
+
+    .card {
+      margin: auto;
+      width: 100%;
+      max-width: 430px;
+      background: #10214a;
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 24px;
+      box-shadow: 0 25px 70px #000a;
+      padding: 18px;
+      text-align: center;
+      animation: pop .3s ease-out
+    }
+
+    #modal .card {
+      max-height: 92vh;
+      overflow-y: auto
+    }
+
+    @keyframes pop {
+      from {
+        opacity: 0;
+        transform: scale(.85)
+      }
+    }
+
+    #photo {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      border-radius: 16px
+    }
+
+    #question {
+      font-size: 19px;
+      margin: 14px 0
+    }
+
+    #options button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .1);
+      color: var(--ink)
+    }
+
+    #options button:enabled:hover {
+      background: rgba(255, 255, 255, .2)
+    }
+
+    #options button.correct {
+      background: #2ecc71;
+      color: #062015;
+      font-weight: 700
+    }
+
+    #options button.wrong {
+      background: #e74c3c
+    }
+
+    #feedback {
+      min-height: 24px;
+      margin-top: 8px
+    }
+
+    #final {
+      z-index: 20;
+      background: radial-gradient(circle, #6b2450, #14204d 55%, #050a1d)
+    }
+
+    #final .card {
+      max-width: 520px;
+      padding: 28px 22px;
+      line-height: 1.6
+    }
+
+    #final h2 {
+      font: 700 30px Georgia, serif;
+      margin: 8px 0 14px
+    }
+
+    #final p {
+      margin-bottom: 12px
+    }
+
+    .gift {
+      border: 2px dashed var(--warm);
+      border-radius: 16px;
+      padding: 14px;
+      color: var(--warm);
+      font-weight: 700
+    }
+
+    .flake {
+      position: fixed;
+      top: -5vh;
+      z-index: 0;
+      pointer-events: none;
+      color: #dce8ff;
+      opacity: .6;
+      animation: fall linear infinite
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg)
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      * {
+        animation: none !important;
+        transition: none !important
+      }
+
+      .flake {
+        display: none
+      }
+    }
+
+    /* Атмосфера и объём */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -20% -20% 45%;
+      background: radial-gradient(ellipse at 25% 50%, #2dd4a855, transparent 55%), radial-gradient(ellipse at 75% 40%, #9b5cf655, transparent 55%);
+      filter: blur(30px);
+      animation: aurora 12s ease-in-out infinite alternate;
+      pointer-events: none
+    }
+
+    @keyframes aurora {
+      to {
+        transform: translateX(12%) skewX(-12deg)
+      }
+    }
+
+    h1 {
+      color: #fff;
+      text-shadow: 0 0 18px #ffc371aa, 0 3px 0 #8d2f4d
+    }
+
+    .stage {
+      perspective: 1100px
+    }
+
+    .panel {
+      transform: rotateX(var(--rx, 16deg)) rotateY(var(--ry, 0deg));
+      transform-origin: 50% 60%;
+      transition: transform .25s;
+      background: linear-gradient(#0a1440, #1d3a78);
+      border: 2px solid #8fb4ff55;
+      box-shadow: 0 14px 0 #c9dcf5, 0 22px 0 #6e8cc4, 0 45px 55px #000b;
+      margin-bottom: 26px
+    }
+
+    .node circle {
+      fill: url(#ball);
+      stroke: #ffe2ae;
+      stroke-width: 2
+    }
+
+    .node.done circle {
+      fill: url(#green);
+      stroke: #b8ffd5
+    }
+
+    .node.current circle {
+      fill: url(#gold)
+    }
+
+    .node.current text {
+      fill: #3a1605
+    }
+
+    #letter {
+      display: none;
+      white-space: pre-line;
+      text-align: left;
+      background: #fff6e6;
+      color: #3b2230;
+      font: 18px/1.7 Georgia, serif;
+      padding: 22px;
+      border-radius: 14px;
+      margin-top: 16px
+    }
+
+    #final .flake {
+      color: #ffb3c1;
+      z-index: -1
+    }
+
+    .nope {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 0 20px var(--pink), 0 6px 0 #8d2f4d;
+      animation: pop .25s ease-out
+    }
+
+    #world {
+      display: block;
+      width: 100%;
+      border-radius: 22px;
+      box-shadow: 0 20px 50px #000a;
+      cursor: pointer
+    }
+    /* уют: тёплый свет */
+    body {background: radial-gradient(ellipse at 50% 100%, #7a3b4f, transparent 60%), linear-gradient(#0b1033, #241a45) fixed;}
+    #world {border: 3px solid #ffc37188; box-shadow: 0 0 45px #ff9f5a55, 0 20px 50px #000a;}
+    #modal .card {background: linear-gradient(#3a2340, #1c1838); border-color: #ffc37188;}
+    /* ===== Вступительное меню и наряжание ёлки ===== */
+    #intro {z-index: 25; background: radial-gradient(circle at 50% 35%, #b3162f, #5e0b22 55%, #1f0510);}
+    #intro .flake {z-index: -1; color: #fff;}
+    #intro .card {max-width: 440px; padding: 30px 20px 26px; position: relative; background: linear-gradient(#5a1228, #2e0a1c); border: 2px solid #f6c453; box-shadow: 0 0 0 5px #2e0a1c, 0 0 0 7px #f6c45388, 0 0 60px #ff7a5c66, 0 25px 70px #000b;}
+    .gl {display: flex; justify-content: space-between; position: absolute; top: -9px; left: 14px; right: 14px;}
+    .gl i {width: 10px; height: 15px; border-radius: 50%; background: #f6c453; color: #f6c453; box-shadow: 0 0 12px 3px currentColor; animation: tw 1.6s infinite alternate;}
+    .gl i:nth-child(3n) {background: #ff5f6d; color: #ff5f6d; animation-delay: .5s;}
+    .gl i:nth-child(3n+1) {background: #7fe0a8; color: #7fe0a8; animation-delay: 1s;}
+    .eyebrow {color: #f6c453; letter-spacing: .3em; font-size: 13px; text-transform: uppercase; margin-bottom: 14px;}
+    .rule {height: 2px; margin: 0 auto 20px; width: 60%; background: linear-gradient(90deg, transparent, #f6c453, transparent);}
+    .lt {animation: tw 1.3s infinite alternate;}
+    #intro h2 {font: 700 clamp(24px, 6vw, 32px) Georgia, serif; line-height: 1.25; margin-bottom: 18px; color: #ffe9b0; text-shadow: 0 0 18px #f6c453aa, 0 2px 0 #7a1020;}
+    #intro .main {background: linear-gradient(#ffd76a, #e89a2e); box-shadow: 0 4px 0 #9a5a10, 0 0 24px #f6c45388;}
+    #intro p {margin-bottom: 12px; line-height: 1.5;}
+    #introTree {display: none;}
+    #treeBox {position: relative; width: 100%; max-width: 300px; aspect-ratio: 300/360; margin: 0 auto;}
+    #treeBox svg {width: 100%; height: 100%; display: block;}
+    .slot {position: absolute; width: 14.5%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 2px dashed #ffc371; border-radius: 50%; opacity: .75; animation: tw 1.6s infinite alternate;}
+    .slot.filled {opacity: 0; animation: none;}
+    #tray {display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 14px 0 6px; min-height: 52px;}
+    .ball {width: 44px; height: 44px; border-radius: 50%; border: 2px solid #ffe2ae; touch-action: none; cursor: grab; user-select: none; box-shadow: 0 3px 10px #0008, inset 0 0 8px #fff5; background-size: cover; background-position: center;}
+    .ball.drag {z-index: 60; cursor: grabbing; transform: scale(1.25); box-shadow: 0 10px 24px #000a;}
+    .ball.hung {position: absolute; width: 14.5%; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); cursor: default; animation: sway 3s ease-in-out infinite alternate; transform-origin: 50% -30%;}
+    @keyframes sway {to {transform: translate(-50%, -50%) rotate(6deg);}}
+    #treeDone {display: none;}
+    /* ===== Новогодняя рамка, фон и кнопки ===== */
+    body {background: radial-gradient(ellipse at 50% 0, #1f6a4d, #0d3326 50%, #06150f) fixed;}
+    body::before {background: radial-gradient(ellipse at 25% 50%, #2dd4a844, transparent 55%), radial-gradient(ellipse at 75% 40%, #ff4d5e33, transparent 55%);}
+    main #garland {border-top: 3px solid #f6c453; margin-bottom: 18px;}
+    main #garland i {width: 11px; height: 17px;}
+    h1 {color: #fff7e0; text-shadow: 0 0 20px #f6c453aa, 0 3px 0 #a3162f;}
+    #progress {display: inline-block; padding: 6px 18px; border-radius: 999px; color: #ffe9b0; background: #a3162f; border: 2px solid #f6c453; font-weight: 700; box-shadow: 0 0 18px #ff4d5e55;}
+    /* рамка вокруг игры: леденцовая полоска, золотое сияние */
+    main #world {border: 14px solid; border-image: repeating-linear-gradient(45deg, #d62839 0 14px, #fff7ef 14px 28px) 14; box-shadow: 0 0 0 3px #f6c453, 0 0 50px #f6c45377, 0 24px 55px #000b; border-radius: 0;}
+    .main {background: linear-gradient(#e63946, #9b1428); color: #fff7e0; border: 2px solid #f6c453; box-shadow: 0 5px 0 #5e0b1a, 0 0 24px #ff4d5e66; text-shadow: 0 1px 2px #0006; transition: transform .15s;}
+    .main:enabled:hover {transform: translateY(-2px); filter: brightness(1.1);}
+    .main:enabled:active {transform: translateY(3px); box-shadow: 0 2px 0 #5e0b1a;}
+    #mainBtn {margin-top: 22px; padding: 15px 38px;}
+    #modal .card {border: 2px solid #f6c453; box-shadow: 0 0 0 4px #2e0a1c, 0 0 40px #f6c45355, 0 25px 70px #000;}
+    #options button {border: 1px solid #f6c45344;}
+    #final .card {border: 2px solid #f6c453; background: linear-gradient(#5a1228, #2e0a1c);}
+    /* ===== Самый главный подарок ===== */
+    #bestBtn {display: none;}
+    #us {background: radial-gradient(circle at 50% 35%, #b3162f, #5e0b22 55%, #1f0510);}
+    #us .card {max-width: 440px; padding: 30px 20px 24px; position: relative; background: linear-gradient(#5a1228, #2e0a1c); border: 2px solid #f6c453; box-shadow: 0 0 0 5px #2e0a1c, 0 0 0 7px #f6c45388, 0 0 60px #ff7a5c66, 0 25px 70px #000b;}
+    #us img {width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 16px; border: 3px solid #ffe9b0; box-shadow: 0 0 30px #f6c45366;}
+    #us h2 {font: 700 56px Georgia, serif; color: #ffe9b0; text-shadow: 0 0 18px #f6c453aa, 0 3px 0 #7a1020; margin: 14px 0 6px;}
+    /* ===== Сближение ===== */
+    #introClose {display: none;}
+    #sceneWrap {position: relative; margin: 6px 0 4px;}
+    #scene {width: 100%; display: block;}
+    .cg {transition: transform .5s cubic-bezier(.34, 1.4, .64, 1);}
+    #phrase {font: 700 22px Georgia, serif; color: #ffe9b0; min-height: 30px; margin: 6px 0 12px;}
+    .bar {height: 14px; border-radius: 999px; background: #1a0711; border: 2px solid #f6c453; overflow: hidden;}
+    .bar i {display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff5f6d, #ffd76a); transition: width .4s;}
+    #pct {margin: 6px 0 2px; color: #f6c453; font-weight: 700;}
+    .pf {position: absolute; left: 50%; bottom: 55%; pointer-events: none; color: #ff8aa0; text-shadow: 0 0 8px #ff5f6d; animation: rise 1.2s ease-out forwards;}
+    @keyframes rise {to {transform: translateY(-80px); opacity: 0;}}
+  </style>
+</head>
+
+<body>
+  <main>
+    <div id="garland"></div>
+    <h1> Наш новогодний путь</h1>
+    <p id="progress"></p>
+    <canvas id="world" aria-label="Зимняя дорога квеста"></canvas>
+    <svg id="sprite" xmlns="http://www.w3.org/2000/svg" viewBox="-34 -62 68 64" width="680" height="640"
+      style="display:none">
+
+      <g transform="translate(-15,0)">
+        <path d="M-13 0L-12-25Q0-34 12-25L13 0Z" fill="#168f4a" />
+        <path d="M-6-30L0-23L6-30" fill="none" stroke="#fff" stroke-width="3" />
+        <path d="M-3-24v10M3-24v10" stroke="#0d6a35" stroke-width="1.5" />
+        <path d="M-14-37Q-17-59 1-58Q17-57 14-37Q9-34 8-40L-8-40Q-9-33-14-37Z" fill="#8a6a48" />
+        <ellipse cy="-41" rx="9" ry="11" fill="#f1c7a8" />
+        <path d="M-11-43Q-9-57 5-54Q12-51 11-43Q4-45 1-52Q-2-45-11-43Z" fill="#8a6a48" />
+        <path d="M-4-42v2M4-42v2" stroke="#3a2618" stroke-width="2.5" stroke-linecap="round" />
+        <path d="M-3-35Q1-33 4-36" fill="none" stroke="#9b4f4a" stroke-width="1.5" />
+      </g>
+
+      <g transform="translate(15,0)" style="filter:drop-shadow(0 0 1.5px #aebfff)">
+        <path d="M-13-40Q-13-60 0-58Q13-60 13-40L17-15L8-19L-8-19L-17-15Z" fill="#0b0a0f" />
+        <path d="M-12 0L-11-26Q0-33 11-26L12 0Z" fill="#111319" stroke="#46506e" />
+        <ellipse cy="-41" rx="9" ry="11" fill="#f3cdb4" />
+        <path d="M-12-37Q-14-57 0-55Q14-57 12-37L8-47Q0-44-8-47Z" fill="#0b0a0f" />
+        <path d="M-11-40L-12-20L-7-31ZM11-40L12-20L7-31Z" fill="#0b0a0f" />
+        <path d="M-4-42v2M4-42v2" stroke="#3a2618" stroke-width="2.5" stroke-linecap="round" />
+        <path d="M-4-36Q0-31 4-36" fill="none" stroke="#b5465a" stroke-width="1.8" stroke-linecap="round" />
+      </g>
+    </svg>
+    <button class="main" id="mainBtn"></button>
+  </main>
+
+  <div class="overlay" id="modal" role="dialog" aria-modal="true">
+    <div class="card">
+      <img id="photo" alt="Наше фото">
+      <h2 id="question"></h2>
+      <div id="options"></div>
+      <p id="feedback" aria-live="polite"></p>
+      <button class="main" id="nextBtn">Дальше →</button>
+    </div>
+  </div>
+
+ 
+  <div class="overlay" id="final">
+    <div class="card">
+      <h2>Ты прошла весь путь</h2>
+      <p>Двадцать четыре окошка, и за каждым кусочек нашей истории. Мне дорог каждый из них: и большие события, и самые
+        обычные дни рядом с тобой.</p>
+      <p>С тобой даже зима тёплая. Спасибо за твой смех, твою заботу и за то, что ты есть.</p>
+      <p>Я люблю тебя. И хочу пройти с тобой ещё много таких дорог.</p>
+      <p class="gift">А теперь твой главный подарок</p>
+      <button class="main" id="giftBtn">Открыть мой подарок</button>
+      <div id="letter"></div>
+      <button class="main" id="bestBtn">ах да, самый главный подарок</button>
+    </div>
+  </div>
+
+  <div class="overlay open" id="intro">
+    <div class="card">
+      <div class="gl"></div>
+      <div id="introStart">
+        <div class="eyebrow">С Новым годом</div>
+        <div class="rule"></div>
+        <h2>Моя любимая, это игра для тебя!</h2>
+        <div class="rule"></div>
+        <button class="main" id="playBtn">Играть</button>
+      </div>
+      <div id="introClose">
+        <h2>Давай сблизимся</h2>
+        <p>Нажимай «Ближе», пока мы не станем самой лучшей парой.</p>
+        <div id="sceneWrap">
+          <svg id="scene" viewBox="-130 -108 260 118" aria-hidden="true">
+            <ellipse cx="0" cy="4" rx="124" ry="8" fill="#f4f8ff" opacity=".9"/>
+            <g id="cgirl" class="cg"><g id="fgirl"></g></g>
+            <g id="cboy" class="cg"><g id="fboy"></g></g>
+          </svg>
+        </div>
+        <div id="phrase"></div>
+        <div class="bar"><i id="barFill"></i></div>
+        <div id="pct">0%</div>
+        <button class="main" id="closerBtn">Ближе</button>
+        <button class="main" id="goBtn" style="display:none">Начать игру</button>
+      </div>
+      <div id="introTree">
+        <h2>Для начала нужно нарядить ёлочку</h2>
+        <p>Повесь на неё шары с нашими фотографиями: перетащи шар на пунктирный круг.</p>
+        <div id="treeBox">
+          
+        </div>
+        <div id="tray"></div>
+        <div id="treeDone">
+          <p>Ёлочка готова!</p>
+          <button class="main" id="startBtn">Дальше</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    
+    const LEVELS = [
+      {label: "Гулянкее", q: "Когда мы впервые погуляли", options: ["25 мая", "6 апреля", "20 мая"], correct: 0},
+      {label: "Первое фото", q: "Когда мы сделали первое совместное фото?", options: ["11 августа", "7 сентября", "9 апреля"], correct: 1},
+      {label: "БУРГЕРЫ", q: "Когда мы впервые пошли вместе в БУРГЕН КЕНГ ХАВНО?", options: ["22 июля", "11 июня", "29 июня"], correct: 2},
+      {label: "ЧАТЕК", q: "Какое наше первое сообщение в переписке?", options: ["кот в сапогах", "хач", "интимка хача"], correct: 0},
+      {label: "Люблю", q: "Когда мы начали встречаться?", options: ["4 июля", "11 июля", "10 июня"], correct: 1},
+      {label: "ч", q: "Когда мой день рождения?", options: ["3 апреля", "5 мая", "4 марта"], correct: 0},
+      {label: "МУЛЬТИКЭ", q: "Что мы смотрели у самолета?", options: ["лунтик", "моланг", "фиксики"], correct: 1},
+      {label: "ДЭРЭ", q: "Когда твой день рождения?", options: ["В декабре", "В июле", "В ноябре"], correct: 2},
+      {label: "Милашко моя", q: "У кого самые красивые глазки на свете?", options: ["нет", "у моей любимой али", "нет"], correct: 1},
+      {label: "РЕЙВ", q: "Что самое первое мы смотрели в рейве", options: ["НЕидеальный мужчина", "Хоримия", "Милано хаметова"], correct: 0},
+      {label: "Моя прелесть", q: "Что в тебе самое прекрасное?", options: ["глазки", "абсолютно все", "носик"], correct: 1},
+      {label: "Покупка", q: "Что самое первое я тебе купил", options: ["кукаколя", "Капуста", "МАРОЖЕНАЕ СИКС СИВИН"], correct: 2},
+      {label: "Скучаю", q: "К кому я всегда хочу?", options: ["К ТЕБЕБЕБЕ", "1е", "1е"], correct: 0},
+      {label: "Пузя", q: "Мурзик?", options: ["тощийй", "толсти-худой", "ЖИР"], correct: 1},
+      {label: "Алиша прелесть", q: "Дата конца наших отношений", options: ["ОНИ ВЕЧНЫЕ", "Мы вместе навсегда - 1", "первое"], correct: 0},
+      {label: "умницо", q: "Кто моя самая лучшая умничка на свете?", options: ["3 ", "последнее", "АЛИША"], correct: 2},
+      {label: "ДР вместе", q: "На чей день рождения мы гуляли вместе?", options: ["Твой", "Мой", "Друга"], correct: 0},
+      {label: "падарки", q: "Что ты подарила мне?", options: ["кружка", "счастье", "гамно"], correct: 1},
+      {label: "цвети", q: "Какого цвета цветы я тебе дарил", options: ["Розови", "Коричневые", "Конфеты"], correct: 0},
+      {label: "Первая зима", q: "Когда началась наша первая общая зима как пары?", options: ["Прошлой зимой", "Позапрошлой", "Этой"], correct: 2},
+      {label: "Первый снег", q: "Когда мы вместе увидели первый снег?", options: ["летом", "осенью", "зимой"], correct: 1},
+      {label: "падараак", q: "Какой твой самый первый подарок я до сих пор храню?", options: ["листики", "конструктор", "медаль с принцесками"], correct: 0},
+      {label: "Первый НГ", q: "У КОГО НАГРАДА САМАЯ МИЛАЯ В ОТРЯДЕ?!?!?!?", options: ["У САМОЙ МИЛОЙ АЛИШКИИ", "ни у кого.", "у чеснока"], correct: 0},
+      {label: "Этот НГ", q: "Какой Новый год мы скоро встретим вместе?", options: ["2026", "2027", "2028"], correct: 1}
+    ].map((l, i) => ({photo: `photos/${i + 1}.jfif`, ...l}));
+
+    
+    const LETTER = `Любимая моя аля,
+ты просто не представляешь как сильно я тебя люблю и дорожу тобой
+ты самый прекрасный человек в моей жизни, ты самая лучшая девушка 
+из всех каких я когда-либо видел и когда-либо встречал, ведь ты первая,
+кто смогла подарить мне счастье, тепло и настоящую любовь и я тебе за 
+это невероятно благодарен. Ты у меня самая красивая и миленькая прелесть 
+на всем белом свете, с самого первого дня когда мы начали активно общаться
+я так и не перестал в тебя влюбляться, я готов смотреть на тебя вечно, 
+любоваться тобой потому что ты красивее любой картины, красивее всего! У
+тебя самая идеальная внешность на свете, я иногда не могу от тебя глаз
+оторвать правда, ты возможно уже ето замечала пхпхп. У тебя очень красивые 
+глазки, всегда смотря в них начинается ощущение, словно ты плаваешь в самом
+красивом и теплом океане. Я всегда задумываюсь о том, как же круто было бы
+в них утонуть. У тебя глазки сияют правда. Твое личико это самое миленькое
+что я видел в своей жизни, на тебя вот смотришь и думаешь ну котеночек проста
+с блестяшками вместо глазок. У тебя очень красивое личико. У тебя самый 
+прекрасный носик на свете, он такой знаешь как у мурзека прям, помню,
+вы с соней гриммировались и когда ты стирала грим у тебя пятнышко белое
+на носике осталось. Дак вот, я тогда сразу вспомнил мурзика который однажды
+испачкал нос пока пил молоко, когда был еще совсем маленьким. Хочу всегда
+целовать твое личико прекрасное, и тискать прям дюдюдю. Ты очаровашка
+моя прекрасная. У тебя просто чудесные риснички и бровки, а еще щеки прям 
+ну нимагу какие миленькие и красивые. Хочу прям вечно тебя целовать котяшенька.
+здесь будет мой большой текст о том, как сильно я тебя люблю. У тебя очень 
+красивые и вкуснопахнующие постоянно волосы. Ты просто прекрасная, у тебя 
+такая классная прическа ты прям сваго у меня. У тебя очень классный стиль, хочу
+таким же быть как ты, мне очень твой стиль нравится. У тебя очень красивая и 
+стройная фигура, прям глаз не оторвать будто приклеили. У тебя прекрасная форма 
+ногтей о которой я мечтал. В тебе вот правда все идеально!! Алиша, у тебя
+самый прекрасный характер на свете, я так сильно люблю проводить время с тобой.
+Ты у меня очень комфортная. С тобой проводить время невероятно весело. Когда
+ты рядом я чувствую себя в уюте и тепле, ну прям дома. С тобой я еще ни разу
+не заскучал, ведь пока ты рядом мне даже молчать очень комфортно. С тобой можно
+на любую тему поговорить, это очень круто. Ты самая интересная девушка на свете!
+Ты уже мне стала родной. Никогда не думай о том, что я могу бросить тебя, мы с 
+тобой навсегда вместе, ты моя любовь до конца света. Ты в моей голове 24/7, я
+буквально все время думаю о тебе. Даже когда я представляю какое-то действие
+или свое будущее, я не могу представить это без тебя, ведь ты подсознательно
+для меня мой спутник по жизни и будущая опора. Ты моя муза, ты всегда даешь
+мне вдохновение и мотивацию делать что-то. Спасибо тебе за всю твою огромную
+поддержку и за все что ты для меня делаешь. После твоей поддержки у меня сразу
+пропадает грусть и появляется мотивация. Спасибо большое тебе за все твои теплые
+слова, благодаря тебе мне даже стала нравится моя внешность, я прям не представляю
+что я делал бы без тебя любимой. Спасибо за все подарки которые ты мне сделала,
+я каждый твой подарок люблю, я самый счастливый человек на свете с такой 
+прекрасной девушкой рядом. Ты очень много для меня сделала, за это я неизмеримо
+тебе благодарен. Кстати я могу очень долго прокручивать у себя в голове твои 
+сообщения и какие-нибудь моменты из наших с тобой прогулок, я ночью засыпаю,
+прокручивая в голове текста которые ты милашка моя мне пишешь. Потом я просыпаюсь
+с мыслью о тебе и радуюсь что ты есть в моей жизни. ТЫ НЕ ПРЕДСТАВЛЯЕШЬ как у
+меня внутри все горело от счастья когда ты меня разбудила, я так был рад
+что ты первая кого я утром увидел, я тогда в душе стоял и очень улыбался,
+даже мыцо нормально не мог. А помнешь как я сказал тебе что мы будем проходить
+все трудности в месте, и что я в беде тебя никогда не брошу? Так вот, я был прав,
+ведь мы с тобой прошли все трудности и смогли дойти до нового года держась друг за
+друга. Мы с тобой преодолели все проблемы и со всем справились, мы с тобой просто 
+умнички невероятные. Запомни, я тебя никогда не оставлю, я помогу со всем что в 
+моих силах, я готов ради тебя на все, я - твоя опора! Не представляешь как сильно 
+я тобой горжусь, ты очень сильнаяи умненькая девочка. Ты смогла справиться абсолютно
+со всем, я тобой капец горжусь, словами ето не передам. А еще я очень люблю твои
+рисунки, ты очень классно рисуешь, вот у тебя стиль прям который мне очень сильно 
+нравится. У тебя буквально золотые ручки ангельские, хотя ты и самая ангелочек у меня
+с самыми прекрасными глазками на свете. У тебя правда талант, моя художница чудесная.
+Чтобы описать мою любовь к тебе, не хватит даже самых больших библиотек в мире, потому
+что моя любовь к тебе слишком огромная и даже не конечная, ведь с каждым часом я люблю 
+тебя все больше и все сильнее. Еще ни разу не было такого что я не думал о том как
+сильно я люблю тебя и обожаю конечно. Ты для меня всегда на первом месте и на 
+первом плане, всегда когда делать чтото я стараюсь трижды подумать, а вдруг тебе 
+будет неприятно, я даже с дискорда ливаю когда ты мне звонишь, минута общения с
+табой не сравнится с днями, проведенными с кем-то другим. Хочу целовать тебя вечно,
+и видеть на экране твои уведомления всегда, я не могу представить без тебя ни дня.
+Котяшенька, с новым годом тебя! Если ты читаешь ето, то тебе надо меня поцеловать прям
+сейчас, пхпх. Мы с тобой встречаемся уже почти полгода и таких полгода у нас будет 
+многа, ведь мы с тобой навсегда вместе. Это наш первый новый год и я очень счастлив, что
+он именно с тобой. Пусть в новом году мы также будем вместе и у нас также все будет
+прекрасно! 
+
+С Новым годом тебя, моя самсунь и бадюм)`;
+
+    
+const done = []; 
+    let locked = false; 
+    const $ = id => document.getElementById(id);
+    const NS = "http://www.w3.org/2000/svg";
+    const el = (tag, attrs, parent) => {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      return parent.appendChild(e);
+    };
+
+   
+    const cv = $("world"), ctx = cv.getContext("2d");
+    const STEP = 260, path = z => Math.sin(z / STEP * .9) * 130;
+    let W, H, K, camZ, camX, pos = 0, hit = null;
+    const sprite = new Image();
+    sprite.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString($("sprite")).replace("display:none", "").replace("display: none;", ""));
+    const thumbs = [];
+
+   
+    function project(x, y, z) {
+      const d = z - camZ;
+      if (d < 90) return null;
+      const k = 500 / d * K;
+      return {x: W / 2 + (x - camX) * k, y: H * .32 + (230 - y) * k, k, d};
+    }
+    function circle(x, y, r, fill) {ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = fill; ctx.fill();}
+    function poly(pts, fill) {ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.fillStyle = fill; ctx.fill();}
+
+    
+    function house(q, i, t) {
+      const u = q.k, isDone = done.includes(i), isCur = i === done.length, lit = isDone || isCur;
+      const X = v => q.x + v * u, Y = v => q.y - v * u;
+      const box = (x, y, w, h, c) => {ctx.fillStyle = c; ctx.fillRect(X(x), Y(y + h), w * u, h * u);};
+      const tri = (pts, c) => poly(pts.map(([x, y]) => [X(x), Y(y)]), c);
+      const [wall, roof] = [["#b9554a", "#5b2a35"], ["#c98a4b", "#6b3a2a"], ["#3f7f73", "#23414f"], ["#7a5a9e", "#3b2b58"]][i % 4];
+      ctx.beginPath(); ctx.ellipse(q.x, q.y, 110 * u, 16 * u, 0, 0, 7); ctx.fillStyle = "#f4f8ff"; ctx.fill();
+      box(38, 120, 22, 55, "#7b3f36"); box(34, 173, 30, 9, "#fff");
+      for (let j = 0; j < 3; j++) { 
+        const a = (t / 2200 + j / 3 + i * .1) % 1;
+        circle(X(49 + Math.sin(a * 6) * 9), Y(188 + a * 60), (6 + a * 12) * u, `rgba(220,230,255,${.45 * (1 - a)})`);
+      }
+      box(-75, 0, 150, 112, wall);
+      for (let y = 14; y < 112; y += 16) box(-75, y, 150, 2, "#0002"); 
+      tri([[-96, 104], [0, 182], [96, 104]], roof);
+      tri([[-96, 104], [0, 182], [96, 104], [82, 106], [0, 168], [-82, 106]], "#f4f8ff");
+     
+      ctx.shadowColor = "#ffb347"; ctx.shadowBlur = lit ? 30 * u : 0;
+      box(-62, 28, 68, 60, lit ? "#ffd98a" : "#8a6d55");
+      ctx.shadowBlur = 0;
+      const img = thumbs[i];
+      if (isDone && img && img.naturalWidth) {
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side * 60 / 68, X(-62), Y(88), 68 * u, 60 * u);
+      } else {box(-30, 28, 4, 60, "#6b3a2a"); box(-62, 56, 68, 4, "#6b3a2a");}
+      box(-67, 22, 78, 7, "#fff");
+      box(24, 0, 34, 66, "#5a2f22"); circle(X(51), Y(30), 3 * u, "#ffd76a");
+      circle(X(41), Y(52), 10 * u, "#1f8a68"); circle(X(41), Y(52), 4 * u, "#5a2f22"); circle(X(41), Y(43), 3 * u, "#ff5f6d");
+      for (let j = 0; j <= 10; j++) { 
+        const c = ["#ff5f6d", "#ffd76a", "#7fe0c0", "#7fd0ff"][(j + Math.floor(t / 600)) % 4];
+        circle(X(-80 + j * 16), Y(102 - (j % 2) * 5), 3.5 * u, c);
+      }
+      
+      box(-52, 108, 104, 24, "#fff1d6");
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#4a2318";
+      ctx.font = `700 ${15 * u}px Georgia, serif`;
+      ctx.fillText(LEVELS[i].label, q.x, Y(120), 98 * u);
+      
+      const ny = 206 + (isCur ? Math.sin(t / 250) * 8 : 0);
+      ctx.shadowColor = "#ffc371"; ctx.shadowBlur = isCur ? 30 : 0;
+      circle(X(0), Y(ny), (isCur ? 24 : 18) * u, isDone ? "#168f5a" : isCur ? "#f29b38" : "#8d2f4d");
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#fff"; ctx.font = `800 ${(isCur ? 25 : 19) * u}px Trebuchet MS, sans-serif`;
+      ctx.fillText(i + 1, q.x, Y(ny));
+      if (isCur) hit = {x: q.x, y: Y(110), r: Math.max(110 * u, 40)};
+    }
+
+    function lamp(q) {
+      const u = q.k, top = q.y - 130 * u;
+      const g = ctx.createRadialGradient(q.x, top, 0, q.x, top, 60 * u);
+      g.addColorStop(0, "#ffd98acc"); g.addColorStop(1, "#ffd98a00");
+      circle(q.x, top, 60 * u, g);
+      ctx.fillStyle = "#2a2238"; ctx.fillRect(q.x - 3 * u, top, 6 * u, 130 * u);
+      circle(q.x, top, 9 * u, "#fff2c4");
+    }
+
+    function tree(q, h) {
+      const u = h * q.k;
+      [[1, .45, .55, "#0f5945"], [.75, .25, .42, "#177055"], [.52, .08, .3, "#1f8a68"]].forEach(([w, base, tall, c]) => {
+        const y = q.y - u * (.55 - base);
+        poly([[q.x - u * w * .4, y], [q.x, y - u * tall], [q.x + u * w * .4, y]], c);
+      });
+      ["#ff5f6d", "#ffc371", "#7fd0ff"].forEach((c, j) => circle(q.x + (j - 1) * u * .13, q.y - u * (.18 + j % 2 * .2), u * .025, c));
+    }
+
+    function drawNodes(t) {
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, "#0b1033"); sky.addColorStop(.24, "#3d2f6b"); sky.addColorStop(.32, "#c9708a"); sky.addColorStop(.33, "#b9c6ea"); sky.addColorStop(1, "#f3ecf7");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 50; i++) circle((i * 173) % W, (i * 37) % (H * .28), 1 + Math.sin(t / 500 + i) * .6, "#fff");
+      circle(W * .85, H * .1, 24 * K + 6, "#fff2c4");
+      
+      for (let z = camZ + 3200; z > camZ + 90; z -= 50) {
+        const a = project(path(z), 0, z), b = project(path(z - 50), 0, z - 50);
+        if (a && b) poly([[a.x - 70 * a.k, a.y], [a.x + 70 * a.k, a.y], [b.x + 70 * b.k, b.y + 1], [b.x - 70 * b.k, b.y + 1]], Math.floor(z / 50) % 2 ? "#b58e86" : "#c29b90");
+      }
+
+      const items = [];
+      const add = (x, y, z, draw) => {const q = project(x, y, z); if (q && q.d < 3200) items.push({q, draw});};
+      for (let j = -2; j < 60; j++) {
+        const z = j * 130;
+        [-1, 1].forEach(side => add(path(z) + side * (340 + (j * 71 + side * 37 + 200) % 140), 0, z, q => tree(q, 150 + (j + 9) * 53 % 90)));
+      }
+      add(path(24 * STEP), 0, 24 * STEP, q => {tree(q, 520); circle(q.x, q.y - 525 * q.k, 26 * q.k, "#ffd76a");});
+      points.forEach((z, i) => {
+        const side = i % 2 ? 1 : -1, hz = z + 90;
+        add(path(hz) + side * 175, 0, hz, q => house(q, i, t));
+        add(path(z + 130) - side * 115, 0, z + 130, lamp);
+      });
+      const cz = pos * STEP, moving = Math.abs(Math.min(done.length, 23) - pos) > .02;
+      add(path(cz), 0, cz, q => positionCharacters(q, t, moving));
+      items.sort((a, b) => b.q.d - a.q.d).forEach(o => {
+        ctx.globalAlpha = Math.min(1, (3200 - o.q.d) / 1200);
+        o.draw(o.q);
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function positionCharacters(q, t, moving) {
+      const w = 160 * q.k, h = w * 64 / 68;
+      const hop = Math.abs(Math.sin(t / (moving ? 110 : 500))) * (moving ? 14 : 3) * q.k;
+      ctx.beginPath(); ctx.ellipse(q.x, q.y, w * .45, w * .08, 0, 0, 7); ctx.fillStyle = "#1a2c5a55"; ctx.fill();
+      if (sprite.complete) ctx.drawImage(sprite, q.x - w / 2, q.y - h - hop, w, h);
+    }
+
+    const points = LEVELS.map((_, i) => i * STEP);
+
+    function frame(t) {
+      pos += (Math.min(done.length, 23) - pos) * .045; 
+      camZ = pos * STEP - 470;
+      camX = path(pos * STEP) * .8;
+      drawNodes(t);
+      requestAnimationFrame(frame);
+    }
+
+    function resize() {
+      W = cv.clientWidth;
+      H = Math.round(Math.max(380, Math.min(W * .65, innerHeight * .68)));
+      K = Math.min(H / 600, W / 520);
+      const dpr = devicePixelRatio || 1;
+      cv.width = W * dpr; cv.height = H * dpr;
+      cv.style.height = H + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    
+    cv.onclick = e => {
+      const r = cv.getBoundingClientRect();
+      if (hit && Math.hypot(e.clientX - r.left - hit.x, e.clientY - r.top - hit.y) < hit.r) openLevel(done.length);
+    };
+
+    function render() {
+      hit = null;
+      done.forEach(i => {if (!thumbs[i]) {thumbs[i] = new Image(); thumbs[i].src = LEVELS[i].photo;} });
+      updateHud();
+    }
+
+    function updateHud() {
+      const n = done.length, all = n === LEVELS.length;
+      $("progress").textContent = all ? "Все уровни пройдены" : `Уровень ${n + 1} из 24`;
+      $("mainBtn").textContent = all ? "Ты дошла до финиша" : `Открыть окошко ${n + 1}`;
+      $("mainBtn").disabled = all;
+    }
+
+
+    
+    const placeholder = n => "data:image/svg+xml," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#1d3670"/><text x="200" y="160" fill="#ffc371" font-size="28" text-anchor="middle"> photos/${n}.jpg</text></svg>`);
+
+    function openLevel(i) {
+      if (i !== done.length || i >= LEVELS.length) return;
+      const lv = LEVELS[i];
+      locked = false;
+      $("photo").onerror = () => {$("photo").onerror = null; $("photo").src = placeholder(i + 1);};
+      $("photo").src = lv.photo;
+      $("question").textContent = lv.q;
+      $("feedback").textContent = "";
+      $("nextBtn").style.display = "none";
+      $("options").replaceChildren(...lv.options.map((text, k) => {
+        const b = document.createElement("button");
+        b.textContent = text;
+        b.onclick = () => answer(i, k);
+        return b;
+      }));
+      $("modal").classList.add("open");
+      $("options").firstChild.focus({preventScroll: true});
+    }
+
+    function answer(i, k) {
+      if (locked) return;
+      locked = true;
+      const right = LEVELS[i].correct, buttons = [...$("options").children];
+      buttons.forEach(b => b.disabled = true);
+      buttons[right].classList.add("correct");
+      if (k !== right) buttons[k].classList.add("wrong");
+      $("feedback").textContent = k === right ? "Ты умничка!" : "Не расстраивайся, ты все равно у меня умничка любименькая!";
+      $("nextBtn").style.display = "";
+      $("nextBtn").onclick = () => {
+        $("modal").classList.remove("open");
+        done.push(i);
+        render();
+        if (done.length === LEVELS.length) setTimeout(showFinal, 700);
+      };
+      $("nextBtn").focus();
+    }
+
+    function showFinal() {$("final").classList.add("open");}
+
+    $("mainBtn").onclick = () => openLevel(done.length);
+
+    
+    for (let i = 0; i < 22; i++) $("garland").appendChild(document.createElement("i"));
+    for (let i = 0; i < 35; i++) {
+      const f = document.createElement("div");
+      f.className = "flake";
+      f.textContent = "❅❆•"[i % 3];
+      f.style.cssText = `left:${Math.random() * 100}%;font-size:${8 + Math.random() * 16}px;animation-duration:${8 + Math.random() * 10}s;animation-delay:${-Math.random() * 18}s`;
+      document.body.appendChild(f);
+    }
+    $("letter").textContent = LETTER;
+    let tries = 0;
+    $("giftBtn").onclick = () => {
+      if (++tries < 4) { 
+        const no = document.createElement("div");
+        no.className = "nope";
+        no.textContent = ["Неат", "Неат", "НЕАТТТ"][tries - 1];
+        no.style.fontSize = 40 + tries * 20 + "px";
+        document.body.appendChild(no);
+        setTimeout(() => no.remove(), 900);
+        return;
+      }
+      $("giftBtn").style.display = "none";
+      $("letter").style.display = "block";
+      $("bestBtn").style.display = "inline-block";
+      $("letter").scrollIntoView({behavior: "smooth"});
+      for (let i = 0; i < 30; i++) { 
+        const h = document.createElement("div");
+        h.className = "flake";
+        h.textContent = "✦";
+        h.style.cssText = `left:${Math.random() * 100}%;font-size:${12 + Math.random() * 18}px;animation-duration:${6 + Math.random() * 7}s;animation-delay:${Math.random() * 5}s`;
+        $("final").appendChild(h);
+      }
+    };
+
+
+    const TREE_PHOTOS = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `photos/tree/${n}.jpg`);
+    const SLOTS = [[150, 95], [115, 160], [185, 160], [95, 228], [205, 228], [150, 235], [98, 295], [202, 295]];
+    const slotEls = [], balls = [];
+    const treeBox = $("treeBox"), tray = $("tray");
+    (function drawTree() {
+      let g = `<defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#3aa981"/><stop offset=".5" stop-color="#1b7a57"/><stop offset="1" stop-color="#0b4234"/></linearGradient>
+        <radialGradient id="gl"><stop offset="0" stop-color="#ffc371" stop-opacity=".45"/><stop offset="1" stop-color="#ffc371" stop-opacity="0"/></radialGradient></defs>
+        <circle cx="150" cy="190" r="165" fill="url(#gl)"/>
+        <rect x="134" y="318" width="32" height="34" fill="#6b3a2a"/>
+        <ellipse cx="150" cy="352" rx="100" ry="13" fill="#f4f8ff"/>`;
+      const tiers = [[160, 325, 128, 7], [115, 255, 105, 6], [75, 185, 82, 5], [38, 118, 58, 4]];
+      tiers.forEach(([ay, by, h, n]) => {
+        const w = 2 * h / n; let d = `M150 ${ay} L${150 - h} ${by}`;
+        for (let i = 0; i < n; i++) d += ` Q${150 - h + w * (i + .5)} ${by + 12} ${150 - h + w * (i + 1)} ${by}`;
+        g += `<path d="${d} Z" fill="url(#tg)" stroke="#eaf4ff" stroke-width="2.5" stroke-linejoin="round"/>`;
+      });
+      tiers.forEach(([ay, by, h], t) => { 
+        const P0 = [150 - h * .72, ay + (by - ay) * .5], C = [150, ay + (by - ay) * .95], P2 = [150 + h * .72, P0[1]];
+        g += `<path d="M${P0} Q${C} ${P2}" fill="none" stroke="#f6c453" stroke-width="2" opacity=".85"/>`;
+        for (let k = 0; k <= 5; k++) {
+          const u = k / 5, x = (1-u)*(1-u)*P0[0] + 2*(1-u)*u*C[0] + u*u*P2[0], y = (1-u)*(1-u)*P0[1] + 2*(1-u)*u*C[1] + u*u*P2[1];
+          g += `<circle class="lt" style="animation-delay:${(k + t) % 4 * .3}s" cx="${x}" cy="${y}" r="3" fill="${["#ff5f6d", "#ffd76a", "#7fd0ff", "#9be8c0"][(k + t) % 4]}"/>`;
+        }
+      });
+      let star = ""; for (let i = 0; i < 10; i++) {const r = i % 2 ? 7 : 17, a = i * Math.PI / 5 - Math.PI / 2; star += `${150 + r * Math.cos(a)},${30 + r * Math.sin(a)} `;}
+      g += `<polygon points="${star}" fill="#ffd76a" stroke="#fff2c4" stroke-width="1.5" style="filter:drop-shadow(0 0 8px #ffd76a)"/>`;
+      treeBox.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 300 360" aria-hidden="true">${g}</svg>`);
+    })();
+    document.querySelectorAll(".gl").forEach(e => e.innerHTML = "<i></i>".repeat(14));
+    for (let i = 0; i < 28; i++) { 
+      const f = document.createElement("div");
+      f.className = "flake"; f.textContent = "❅❆•"[i % 3];
+      f.style.cssText = `left:${Math.random() * 100}%;font-size:${8 + Math.random() * 16}px;animation-duration:${8 + Math.random() * 9}s;animation-delay:${-Math.random() * 16}s`;
+      $("intro").appendChild(f);
+    }
+    
+
+    SLOTS.forEach(([x, y]) => {
+      const d = document.createElement("div");
+      d.className = "slot";
+      d.style.left = x / 3 + "%"; d.style.top = y / 3.6 + "%";
+      treeBox.appendChild(d); slotEls.push(d);
+    });
+
+    function hang(b, k) { 
+      slotEls[k].classList.add("filled"); slotEls[k].dataset.ball = 1;
+      b.style.cssText = `background-image: url("${b.dataset.src}"), radial-gradient(circle at 35% 30%, ${b.dataset.c1}, ${b.dataset.c2}); left: ${SLOTS[k][0] / 3}%; top: ${SLOTS[k][1] / 3.6}%;`;
+      b.className = "ball hung";
+      b.onpointerdown = null;
+      treeBox.appendChild(b);
+      if (slotEls.every(e => e.dataset.ball)) {
+        $("treeDone").style.display = "block";
+        $("treeDone").scrollIntoView({behavior: "smooth", block: "nearest"});
+      }
+    }
+    function toTray(b) { 
+      b.style.cssText = `background-image: url("${b.dataset.src}"), radial-gradient(circle at 35% 30%, ${b.dataset.c1}, ${b.dataset.c2});`;
+      b.className = "ball";
+      tray.appendChild(b);
+    }
+
+    TREE_PHOTOS.slice(0, SLOTS.length).forEach((src, n) => {
+      const b = document.createElement("div");
+      [b.dataset.src, b.dataset.c1, b.dataset.c2] = [src, ["#ff8a96", "#ffd76a", "#7fd0ff", "#9be8c0"][n % 4], ["#7d1234", "#a8641a", "#1c4f8a", "#0b5a38"][n % 4]];
+      toTray(b); balls.push(b);
+      b.onpointerdown = e => {
+        e.preventDefault();
+        b.setPointerCapture(e.pointerId);
+        const start = {x: e.clientX, y: e.clientY};
+        let moved = false;
+        const place = ev => {b.style.left = ev.clientX - 22 + "px"; b.style.top = ev.clientY - 22 + "px";};
+        b.style.position = "fixed"; b.classList.add("drag"); place(e);
+        b.onpointermove = ev => {
+          if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 6) moved = true;
+          place(ev);
+        };
+        b.onpointerup = ev => {
+          b.onpointermove = b.onpointerup = b.onpointercancel = null;
+          let best = -1, bd = 1e9;
+          slotEls.forEach((el, k) => {
+            if (el.dataset.ball) return;
+            const r = el.getBoundingClientRect();
+            const d = Math.hypot(ev.clientX - (r.left + r.width / 2), ev.clientY - (r.top + r.height / 2));
+            if (d < bd) {bd = d; best = k;}
+          });
+          if (!moved) best = slotEls.findIndex(el => !el.dataset.ball); 
+          else if (bd > 60) best = -1;
+          best >= 0 ? hang(b, best) : toTray(b);
+        };
+        b.onpointercancel = () => {b.onpointermove = b.onpointerup = b.onpointercancel = null; toTray(b);};
+      };
+    });
+
+    $("playBtn").onclick = () => {$("introStart").style.display = "none"; $("introTree").style.display = "block";};
+   
+    const STEP_PCT = 5; 
+    const PHRASES = ["Незнакомцы", "Едва знакомы", "Тролемся", "Хорошие друзья", "Лучшие друзья", "Между нами что-то есть", "Влюблённые", "Любимые", "Родные души", "Почти неразлучны", "Лучшая пара в мире"];
+    const body = {
+      guy: '<path d="M-13 0L-12-25Q0-34 12-25L13 0Z" fill="#168f4a"/><path d="M-6-30L0-23L6-30" fill="none" stroke="#fff" stroke-width="3"/><path d="M-3-24v10M3-24v10" stroke="#0d6a35" stroke-width="1.5"/><path d="M-14-37Q-17-59 1-58Q17-57 14-37Q9-34 8-40L-8-40Q-9-33-14-37Z" fill="#8a6a48"/><ellipse cy="-41" rx="9" ry="11" fill="#f1c7a8"/><path d="M-11-43Q-9-57 5-54Q12-51 11-43Q4-45 1-52Q-2-45-11-43Z" fill="#8a6a48"/>',
+      girl: '<path d="M-13-40Q-13-60 0-58Q13-60 13-40L17-15L8-19L-8-19L-17-15Z" fill="#0b0a0f"/><path d="M-12 0L-11-26Q0-33 11-26L12 0Z" fill="#111319" stroke="#46506e"/><ellipse cy="-41" rx="9" ry="11" fill="#f3cdb4"/><path d="M-12-37Q-14-57 0-55Q14-57 12-37L8-47Q0-44-8-47Z" fill="#0b0a0f"/><path d="M-11-40L-12-20L-7-31ZM11-40L12-20L7-31Z" fill="#0b0a0f"/>'
+    };
+
+    function face(m) {
+      const st = 'stroke="#3a2618" stroke-linecap="round" fill="none"';
+      let f = m < 4 ? `<path d="M-4-42v2M4-42v2" ${st} stroke-width="2.5"/>` : `<path d="M-6.5-40Q-4-44-1.5-40M1.5-40Q4-44 6.5-40" ${st} stroke-width="1.8"/>`;
+      if (m === 1) f += `<path d="M-6-46l4-1M2-47l4 1" ${st} stroke-width="1.2"/>`;
+      if (m >= 3) f += '<circle cx="-7" cy="-37" r="2.4" fill="#ff7a8a" opacity=".6"/><circle cx="7" cy="-37" r="2.4" fill="#ff7a8a" opacity=".6"/>';
+      f += [`<path d="M-3-35h6" stroke="#9b4f4a" stroke-width="1.6" stroke-linecap="round"/>`,
+        `<circle cy="-35" r="1.6" fill="#9b4f4a"/>`,
+        `<path d="M-4-36Q0-33 4-36" stroke="#9b4f4a" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+        `<path d="M-5-37Q0-31 5-37" stroke="#9b4f4a" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+        `<path d="M-5-37Q0-29 5-37Z" fill="#7a1f2e"/>`][m];
+      return f;
+    }
+    let closeness = 0;
+    function renderClose() {
+      const m = Math.min(4, Math.floor(closeness / 20)), gap = 25 + (100 - closeness) / 100 * 70;
+      $("fgirl").innerHTML = body.girl + face(m);
+      $("fboy").innerHTML = body.guy + face(m);
+      $("cgirl").style.transform = `translate(${-gap}px,0) scale(1.7)`;
+      $("cboy").style.transform = `translate(${gap}px,0) scale(1.7)`;
+      $("phrase").textContent = PHRASES[Math.floor(closeness / 10)];
+      $("barFill").style.width = closeness + "%";
+      $("pct").textContent = closeness + "%";
+    }
+    $("startBtn").onclick = () => {$("introTree").style.display = "none"; $("introClose").style.display = "block"; renderClose();};
+    $("closerBtn").onclick = () => {
+      closeness = Math.min(100, closeness + STEP_PCT);
+      renderClose();
+      const h = document.createElement("span"); 
+      h.className = "pf"; h.textContent = "\u2665\uFE0E";
+      h.style.marginLeft = (Math.random() * 60 - 30) + "px"; h.style.fontSize = 16 + Math.random() * 14 + "px";
+      $("sceneWrap").appendChild(h); setTimeout(() => h.remove(), 1200);
+      if (closeness >= 100) {$("closerBtn").style.display = "none"; $("goBtn").style.display = "inline-block";}
+    };
+    $("goBtn").onclick = () => $("intro").classList.remove("open");
+
+    
+
+    const US_PHOTO = "photos/we.jpg";
+    $("bestBtn").onclick = () => {
+      document.getElementById("us")?.remove();
+      const us = document.createElement("div");
+      us.id = "us";
+      us.className = "overlay open";
+      us.style.zIndex = 2147483647;
+      us.innerHTML = `<div class="card">
+        <div class="gl">${"<i></i>".repeat(14)}</div>
+        <img src="${US_PHOTO}" alt="Мы">
+        <h2>ето ч))))))</h2>
+        <button class="main" id="usClose">Закрыть</button>
+      </div>`;
+      document.body.appendChild(us);
+      $("usClose").onclick = () => us.remove();
+    };
+
+    addEventListener("resize", resize);
+    resize();
+    render();
+    requestAnimationFrame(frame);
+  </script>
+</body>
+
+</html>
